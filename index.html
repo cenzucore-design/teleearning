@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b14" />
+    <meta
+      name="description"
+      content="Collect verified BitPay points and submit eligible GCash or PayMaya withdrawal requests for review."
+    />
+    <title>BitPay — Play. Collect. Unlock.</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="BitPay home" data-view="home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3.5 19.2 12.8 28.5 16l-9.3 3.2L16 28.5l-3.2-9.3L3.5 16l9.3-3.2L16 3.5Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+          </span>
+          <span>Bit<span class="brand-light">Pay</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="preview-pill" id="connection-status"><span></span> CONNECTING</span>
+          <button class="icon-button notification-button" type="button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <i></i>
+          </button>
+          <button class="avatar-button" type="button" data-view="profile" aria-label="Open profile">O</button>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <section class="view-panel active" id="view-home" aria-labelledby="welcome-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="live-dot"></span> YOUR REWARDS SPACE</p>
+              <h1 id="welcome-title">Hey there, <span class="welcome-name">Explorer</span> <span class="wave">✦</span></h1>
+              <p class="muted">A little progress goes a long way.</p>
+            </div>
+            <button class="profile-chip" type="button" data-view="profile">
+              <span class="profile-avatar">O</span>
+              <span><strong id="nav-name">Explorer</strong><small id="nav-state">Sign in</small></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <article class="hero-card">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-spark spark-one">✦</div>
+            <div class="hero-spark spark-two">✧</div>
+            <div class="hero-copy">
+              <span class="hero-tag"><span class="live-dot"></span> YOUR NEXT LITTLE WIN</span>
+              <h2>PLAY, COMPLETE TASKS<br />&amp; <span>EARN POINTS!</span></h2>
+              <p>Collect points through available activities and unlock your rewards!</p>
+              <div class="hero-actions">
+                <button class="button button-gold" type="button" data-action="create-account">CREATE ACCOUNT <span aria-hidden="true">↗</span></button>
+                <button class="button button-outline" type="button" data-action="login">LOGIN NOW</button>
+              </div>
+              <button class="hero-browse" type="button" data-view="earn">Explore activities <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="coin coin-back"><span>✦</span></div>
+              <div class="coin coin-front"><span>✦</span></div>
+              <div class="coin coin-small"><span>✦</span></div>
+              <div class="hero-art-glow"></div>
+              <span class="hero-points">PTS</span>
+            </div>
+            <div class="hero-rate">
+              <span class="rate-icon">✦</span>
+              <span><strong>100 POINTS <i>=</i> ₱50 WITHDRAWAL</strong><small>Five valid referrals · manually reviewed</small></span>
+            </div>
+          </article>
+
+          <div class="how-it-works"><article><span>01</span><strong>Earn verified points</strong><small>Daily check-ins are credited once per Manila day.</small></article><i>→</i><article><span>02</span><strong>Request a withdrawal</strong><small>100 available points and five valid referrals unlock ₱50.</small></article><i>→</i><article><span>03</span><strong>Track review</strong><small>Accepted requests are transferred manually.</small></article></div>
+
+          <div class="section-heading balance-heading">
+            <div><p class="eyebrow">YOUR WALLET</p><h2>Points at a glance</h2></div>
+            <button class="text-link" type="button" data-view="rewards">View withdrawal <span>→</span></button>
+          </div>
+          <div class="wallet-card">
+            <div class="wallet-topline"><span class="wallet-label"><span class="wallet-star">✦</span> MY TOTAL POINTS</span><span class="demo-tag" id="wallet-mode">SECURE WALLET</span></div>
+            <div class="balance-number"><span id="points-balance">0</span><span>PTS</span></div>
+            <div class="wallet-bottom">
+              <div><span class="detail-label">CASH EQUIVALENT</span><strong id="cash-equivalent">₱0.00</strong></div>
+              <div class="wallet-separator"></div>
+              <div><span class="detail-label">TODAY'S POINTS</span><strong><span id="today-points">0</span> <small>PTS</small></strong></div>
+              <span class="wallet-watermark" aria-hidden="true">✦</span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="mini-stat"><span class="stat-icon green">↗</span><span class="detail-label">RESERVED POINTS</span><strong id="pending-points">0 <small>PTS</small></strong><span class="stat-note">Held for open requests</span></article>
+            <article class="mini-stat"><span class="stat-icon gold">◎</span><span class="detail-label">WITHDRAWAL STATUS</span><strong class="status-text" id="qualification-short">Not qualified</strong><span class="stat-note">100 points + 5 valid referrals</span></article>
+          </div>
+
+          <article class="progress-card">
+            <div class="progress-top"><div><p class="eyebrow">YOUR NEXT MILESTONE</p><h3>One step closer to a withdrawal</h3></div><div class="milestone-count"><strong id="progress-count">0</strong><span> / 100 pts</span></div></div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div><span class="progress-star">✦</span></div>
+            <div class="progress-foot"><span>100 points + 5 valid referrals unlock withdrawal</span><span id="progress-remaining">100 pts to go</span></div>
+          </article>
+
+          <div class="section-heading"><div><p class="eyebrow">MAKE IT COUNT</p><h2>Pick your next move</h2></div><button class="text-link" type="button" data-view="earn">See all <span>→</span></button></div>
+          <div class="quick-actions">
+            <button class="quick-card quick-green" data-view="earn" data-target="daily-ritual" type="button"><span class="quick-icon">✦</span><strong>Daily check-in</strong><small>Show up &amp; collect</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card quick-purple" data-view="earn" data-target="explore-activities" type="button"><span class="quick-icon">▤</span><strong>Explore tasks</strong><small>Find your next activity</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card quick-orange" data-view="referrals" type="button"><span class="quick-icon">♧</span><strong>Invite a friend</strong><small>Share the good stuff</small><span class="quick-arrow">↗</span></button>
+          </div>
+
+          <aside class="notice-strip" id="setup-notice" hidden><span>ⓘ</span><p><strong id="setup-title">Setup required:</strong> <span id="setup-message">Connect this site to Supabase before accounts, points, or redemption requests can go live.</span></p><button type="button" data-view="profile" aria-label="Account setup">→</button></aside>
+        </section>
+
+        <section class="view-panel" id="view-earn" aria-labelledby="earn-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> LITTLE WINS, YOUR WAY</p><h1 id="earn-title">Find your <span>flow.</span></h1><p class="muted">Earn points through server-verified activities.</p></div>
+          <div class="info-banner"><span>ⓘ</span><p><strong>Verified credits only.</strong> When Supabase is connected, check-in credits are recorded server-side. Other tasks, ads, and surveys stay unavailable until their verification sources are connected.</p></div>
+          <section class="earn-leaderboard" aria-labelledby="leaderboard-title">
+            <div class="section-heading leaderboard-heading"><div><p class="eyebrow">VERIFIED POINTS ONLY</p><h2 id="leaderboard-title">Top earners</h2></div><span class="activity-count">VERIFIED CREDITS</span></div>
+            <div class="leaderboard-tabs" role="tablist" aria-label="Leaderboard time period">
+              <button class="leaderboard-tab active" id="leaderboard-tab-today" type="button" role="tab" aria-selected="true" aria-controls="leaderboard-results" data-period="today">Today</button>
+              <button class="leaderboard-tab" id="leaderboard-tab-week" type="button" role="tab" aria-selected="false" aria-controls="leaderboard-results" data-period="week">This week</button>
+              <button class="leaderboard-tab" id="leaderboard-tab-month" type="button" role="tab" aria-selected="false" aria-controls="leaderboard-results" data-period="month">This month</button>
+            </div>
+            <div class="leaderboard-period" id="leaderboard-period"></div>
+            <div id="leaderboard-results" role="tabpanel" aria-live="polite" aria-labelledby="leaderboard-tab-today"></div>
+            <div class="leaderboard-footnote"><span>ⓘ</span><p>Scores show verified points for the selected period. Rank tiers use lifetime points earned and do not decrease when points are redeemed.</p></div>
+            <button class="button button-outline leaderboard-retry" id="leaderboard-retry" type="button" hidden>Try again <span>↻</span></button>
+          </section>
+          <div class="section-heading activity-title" id="explore-activities"><div><p class="eyebrow">CURATED FOR YOU</p><h2>Explore activities</h2></div><span class="activity-count" id="activity-count">4 activities</span></div>
+          <div class="activity-list" id="activity-list">
+            <article class="spin-card">
+              <div class="spin-heading">
+                <div><span class="hero-tag">DAILY PRIZE WHEEL</span><h2>Give it a spin.</h2><p id="wheel-status" aria-live="polite">Sign in to use your five daily spins.</p></div>
+                <div class="spin-count"><strong id="wheel-remaining">5</strong><span>SPINS LEFT</span></div>
+              </div>
+              <div class="spin-play-area">
+                <div class="wheel-stage">
+                  <div class="wheel-pointer" aria-hidden="true"></div>
+                  <div class="prize-wheel" id="spin-wheel" role="img" aria-label="Three equal-looking prize sections. Slice size does not represent winning odds; the server selects the prize.">
+                    <span class="wheel-label wheel-label-twenty">20 pts</span>
+                    <span class="wheel-label wheel-label-fifty">50 pts</span>
+                    <span class="wheel-label wheel-label-thousand">1,000</span>
+                    <span class="wheel-hub">SPIN</span>
+                  </div>
+                </div>
+                <div class="wheel-prizes" aria-label="Available prizes">
+                  <p><i class="prize-dot prize-twenty"></i><strong>20 points</strong></p>
+                  <p><i class="prize-dot prize-fifty"></i><strong>50 points</strong></p>
+                  <p><i class="prize-dot prize-jackpot"></i><strong>1,000 points</strong></p>
+                </div>
+              </div>
+              <p class="wheel-disclaimer">Equal slices are visual only. The server selects prizes using different odds.</p>
+              <div class="spin-action"><button class="button button-gold" id="spin-button" type="button" disabled>Log in to spin</button><p id="wheel-result" aria-live="polite"></p></div>
+            </article>
+            <article class="checkin-card" id="daily-ritual">
+              <div class="checkin-icon">✦</div>
+              <div class="checkin-copy"><span class="hero-tag">DAILY RITUAL</span><h2>A fresh day, a fresh start.</h2><p>Claim 10 points once per day, using Manila time.</p></div>
+              <div class="checkin-reward"><strong>+10</strong><span>POINTS</span><button class="button button-gold checkin-button" id="checkin-button" type="button">Check in <span>↗</span></button></div>
+            </article>
+          </div>
+          <article class="referral-banner">
+            <div class="referral-art" aria-hidden="true"><span>♧</span><i>✦</i><b>+</b></div>
+            <div><span class="hero-tag">BETTER TOGETHER</span><h3>Bring a friend along</h3><p>Earn 1,500 points for each friend who confirms their email and completes a verified activity.</p><button class="button button-outline" type="button" data-view="referrals">Visit referrals <span>→</span></button></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-rewards" aria-labelledby="rewards-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> WITHDRAW YOUR POINTS</p><h1 id="rewards-title">Withdrawal <span>center.</span></h1><p class="muted">See the conversion rate and check your withdrawal eligibility.</p></div>
+          <article class="reward-feature">
+            <div class="reward-feature-glow"></div><div class="reward-medal">✦</div>
+            <span class="hero-tag">WITHDRAWAL MILESTONE</span><h2>100 <span>points</span></h2><div class="reward-equals">100 POINTS <span>→</span> ₱50 WITHDRAWAL</div>
+            <p>Five valid friend referrals unlock withdrawals. Submit an eligible 100-point request for manual review.</p>
+            <div class="reward-feature-foot"><span>YOUR BALANCE</span><strong><span id="reward-balance">0</span> PTS</strong></div>
+          </article>
+          <article class="eligibility-card" id="eligibility-card"></article>
+          <div class="section-heading"><div><p class="eyebrow">SIMPLE &amp; TRANSPARENT</p><h2>Points conversion</h2></div><span class="fixed-pill">FIXED RATE</span></div>
+          <div class="conversion-card">
+            <div class="conversion-equation"><div><strong>100</strong><span>POINTS</span></div><span class="equation-mark">=</span><div><strong>₱50</strong><span>PHP EQUIVALENT</span></div></div>
+            <p>Cash equivalent = points × ₱0.50</p>
+            <div class="conversion-table" id="conversion-table"></div>
+          </div>
+          <article class="redemption-panel">
+            <div class="redemption-heading"><span class="redemption-icon">◷</span><div><p class="eyebrow">WITHDRAWAL REQUESTS</p><h2>Track a request</h2></div><span class="pending-badge" id="redemption-status-badge"><i></i> READY AT 100 PTS</span></div>
+            <p class="muted">Request a ₱50 GCash or PayMaya transfer for every 100 available points after five valid friend referrals. Requests begin Pending; acceptance is not payment.</p>
+            <form id="redemption-form" class="redemption-form">
+              <label for="payment-method">Payment method</label>
+              <select id="payment-method" name="paymentMethod" required>
+                <option value="gcash">GCash</option>
+                <option value="paymaya">PayMaya</option>
+              </select>
+              <label for="payment-number">Mobile number linked to your selected wallet</label>
+              <input id="payment-number" name="paymentNumber" inputmode="tel" autocomplete="tel" maxlength="16" pattern="(09[0-9]{9}|\+639[0-9]{9})" placeholder="09XXXXXXXXX" required />
+              <button class="button button-gold redemption-button" id="redemption-button" type="submit">Request ₱50 withdrawal <span>→</span></button>
+            </form>
+            <p class="legal-note">Five valid referrals are required before your first withdrawal request. GCash and PayMaya requests are reviewed and paid manually; a request is marked Paid only after an admin records the completed transfer.</p>
+            <div id="redemption-result" aria-live="polite"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-history" aria-labelledby="history-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> A CLEAR PAPER TRAIL</p><h1 id="history-title">Your <span>activity.</span></h1><p class="muted">Points and redemption records from your secure account.</p></div>
+          <div class="history-stats"><article><span class="detail-label">TOTAL POINTS</span><strong id="history-total">0</strong><small>Available account balance</small></article><article><span class="detail-label">REQUESTS</span><strong id="history-requests">0</strong><small>Stored redemption requests</small></article></div>
+          <div class="history-tabs" role="tablist"><button class="history-tab active" data-filter="all" type="button">All activity</button><button class="history-tab" data-filter="points" type="button">Points</button><button class="history-tab" data-filter="redemption" type="button">Redemptions</button></div>
+          <div class="history-list" id="history-list"></div>
+          <div class="history-disclaimer"><span>ⓘ</span><p>Transfers are manual. An Accepted request is not paid; it becomes Paid only after an administrator records the completed transfer.</p></div>
+        </section>
+
+        <section class="view-panel" id="view-profile" aria-labelledby="profile-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> YOUR SPACE</p><h1 id="profile-title">Profile &amp; <span>settings.</span></h1><p class="muted">Create an account or sign in to access your secure wallet.</p></div>
+          <article class="profile-card" id="profile-card" hidden>
+            <div class="profile-hero"><span class="profile-avatar profile-avatar-large">B</span><div><span class="member-status" id="profile-state"><i></i> MEMBER</span><h2 id="profile-name">Member</h2><p id="profile-email" class="profile-email"></p></div><button class="edit-profile" id="edit-profile" type="button">Edit</button><button class="edit-profile" id="logout-button" type="button">Log out</button></div>
+            <div class="profile-details"><div><span>USERNAME</span><strong id="profile-username"></strong></div><div><span>MEMBER ID</span><strong id="profile-id"></strong></div><div><span>ACCOUNT STATUS</span><strong class="account-active">Verified account</strong></div></div>
+          </article>
+          <div class="auth-card" id="auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Account options">
+              <button class="auth-tab active" type="button" data-auth-view="login">Log in</button>
+              <button class="auth-tab" type="button" data-auth-view="register">Create account</button>
+              <button class="auth-tab" type="button" data-auth-view="reset">Reset password</button>
+            </div>
+            <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+            <form id="login-form" data-auth-panel="login">
+              <label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="email" required />
+              <label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required />
+              <button class="button button-gold" type="submit">Log in securely <span>→</span></button>
+            </form>
+            <form id="register-form" data-auth-panel="register" hidden>
+              <label for="register-name">Full name</label><input id="register-name" maxlength="40" autocomplete="name" required />
+              <label for="register-username">Username</label><input id="register-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" required />
+              <label for="register-email">Email address</label><input id="register-email" type="email" autocomplete="email" required />
+              <label for="register-password">Password</label><input id="register-password" type="password" minlength="10" autocomplete="new-password" required />
+              <button class="button button-gold" type="submit">Create secure account <span>→</span></button>
+              <p class="form-hint">Use a unique password. Email confirmation may be required.</p>
+            </form>
+            <form id="reset-form" data-auth-panel="reset" hidden>
+              <label for="reset-email">Account email</label><input id="reset-email" type="email" autocomplete="email" required />
+              <button class="button button-gold" type="submit">Send recovery email <span>→</span></button>
+            </form>
+            <form id="update-password-form" data-auth-panel="update" hidden>
+              <label for="new-password">New password</label><input id="new-password" type="password" minlength="10" autocomplete="new-password" required />
+              <button class="button button-gold" type="submit">Update password <span>→</span></button>
+            </form>
+          </div>
+          <div class="form-card" id="profile-edit-card" hidden>
+            <form id="profile-edit-form"><label for="display-name">Display name</label><input id="display-name" maxlength="40" required /><button class="button button-gold" type="submit">Save profile <span>→</span></button></form>
+          </div>
+          <div class="section-heading settings-heading"><div><p class="eyebrow">GOOD TO KNOW</p><h2>Account &amp; payment handling</h2></div></div>
+          <div class="settings-list">
+            <article><span class="settings-icon green">₱</span><div><strong>Fixed conversion rate</strong><small>100 points = ₱50 per redemption request</small></div><span class="settings-arrow">→</span></article>
+            <article><span class="settings-icon purple">◷</span><div><strong>Manual GCash and PayMaya processing</strong><small>Requests are reviewed and paid manually; approval alone does not send money</small></div><span class="settings-arrow">→</span></article>
+            <article><span class="settings-icon orange">♙</span><div><strong>Protected account data</strong><small>Your wallet number is visible only to you and authorized admins</small></div><span class="settings-arrow">→</span></article>
+          </div>
+          <button class="admin-entry" id="admin-entry" type="button" hidden><span>⚙</span><span><strong>Administrator dashboard</strong><small>Server-authorized account</small></span><span>→</span></button>
+        </section>
+
+        <section class="view-panel" id="view-admin" aria-labelledby="admin-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> SECURE OWNER CONTROLS</p><h1 id="admin-title">Admin <span>overview.</span></h1><p class="muted">Review requests and record manually completed GCash or PayMaya transfers.</p></div>
+          <div class="admin-warning"><span>ⓘ</span><p><strong>GCash and PayMaya requests are reviewed and paid manually.</strong> Accepting approves a request but does not send money. Send the selected transfer separately, then record its reference here to mark it Paid.</p></div>
+          <div class="admin-stats"><article><span>PENDING REQUESTS</span><strong id="admin-requests">0</strong><small>Awaiting review</small></article><article><span>POINTS ISSUED</span><strong id="admin-points">0</strong><small>Verified ledger total</small></article><article><span>PAID REQUESTS</span><strong id="admin-paid">0</strong><small>Recorded transfers</small></article></div>
+          <div class="section-heading"><div><p class="eyebrow">REDEMPTION REVIEW</p><h2>Withdrawal requests</h2></div><span class="activity-count">SECURE DATABASE</span></div>
+          <p class="admin-review-notice">Confirm the recipient number and request details before approving. Record a payment only after you have sent it.</p>
+          <div class="admin-redemptions" id="admin-redemptions"></div>
+          <div class="section-heading"><div><p class="eyebrow">AUDIT LOG</p><h2>Administrative activity</h2></div><span class="activity-count">SERVER RECORDED</span></div>
+          <div class="admin-log" id="admin-log"></div>
+          <div id="admin-log" class="admin-log"></div>
+          <button class="button button-outline" type="button" data-view="home">Back to home <span>→</span></button>
+        </section>
+
+        <section class="view-panel" id="view-referrals" aria-labelledby="referrals-title">
+          <div class="page-intro"><p class="eyebrow"><span class="live-dot"></span> PASS IT ALONG</p><h1 id="referrals-title">Good things <span>travel.</span></h1><p class="muted">Earn 1,500 points for each friend who confirms their email and completes a verified activity.</p></div>
+          <article class="referral-feature">
+            <div class="referral-orb" aria-hidden="true"><span>♧</span><i>✦</i><b>✧</b></div>
+            <span class="hero-tag">YOUR INVITE LINK</span><h2>Make it a shared win.</h2><p>Each friend must sign up through your link, confirm their email, and complete a daily check-in or prize-wheel spin. Earn 1,500 points when they qualify.</p>
+            <div class="copy-field"><a id="referral-link" aria-disabled="true">Sign in to get your invite link</a><button id="copy-referral" type="button" disabled>Copy link <span>▣</span></button></div>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </article>
+          <div class="referral-stats"><article><span class="stat-icon green">♧</span><span class="detail-label">VALID INVITES</span><strong id="referral-valid-count">0 / 5</strong><small id="referral-total-count">0 valid of 0 invited</small></article><article><span class="stat-icon gold">✦</span><span class="detail-label">REFERRAL POINTS</span><strong><span id="referral-points">0</span> <small>PTS</small></strong><small>1,500 points per valid friend</small></article></div>
+          <div class="info-banner"><span>ⓘ</span><p id="referral-status">Sign in to get your personal invite link.</p></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-view="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg></span><span>Home</span></button>
+        <button class="nav-item" type="button" data-view="earn"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5C17 5 15 4 12 4S7 5.5 7 8s2 3.5 5 4 5 1.5 5 4-2 4-5 4-5-1-5-3.5"/></svg></span><span>Earn</span></button>
+        <button class="nav-item nav-rewards" type="button" data-view="rewards"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5C17 5 15 4 12 4S7 5.5 7 8s2 3.5 5 4 5 1.5 5 4-2 4-5 4-5-1-5-3.5"/></svg></span><span>Withdrawal</span></button>
+        <button class="nav-item" type="button" data-view="history"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h8M18 16v5m-2.5-2.5h5"/></svg></span><span>History</span></button>
+        <button class="nav-item" type="button" data-view="profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Profile</span></button>
+      </nav>
+      <footer class="page-footer"><span>BITPAY <i>✦</i> REWARDS</span><span>GCASH AND MAYA REQUESTS ARE REVIEWED AND PAID MANUALLY</span></footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" crossorigin="anonymous"></script>
+    <script defer src="./supabase-config.js"></script>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
