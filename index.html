@@ -6,8 +6,10 @@
     <meta name="theme-color" content="#090b14" />
     <meta
       name="description"
-      content="Collect verified BitPay points and submit eligible GCash or PayMaya withdrawal requests for review."
+      content="Come here, collect points, and earn money. Paldo!"
     />
+    <meta property="og:description" content="Come here, collect points, and earn money. Paldo!" />
+    <meta name="twitter:description" content="Come here, collect points, and earn money. Paldo!" />
     <title>BitPay — Play. Collect. Unlock.</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -22,12 +24,19 @@
         </a>
         <div class="topbar-actions">
           <span class="preview-pill" id="connection-status"><span></span> CONNECTING</span>
-          <button class="icon-button notification-button" type="button" aria-label="Notifications">
+          <button class="icon-button notification-button" type="button" aria-label="Notifications" aria-controls="notification-panel" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
             <i></i>
           </button>
           <button class="avatar-button" type="button" data-view="profile" aria-label="Open profile">O</button>
         </div>
+        <section class="notification-panel" id="notification-panel" aria-label="Notifications" hidden>
+          <div class="notification-panel-header">
+            <div><p class="eyebrow">ACCOUNT ACTIVITY</p><h2>Notifications</h2></div>
+            <button class="notification-close" id="notification-close" type="button" aria-label="Close notifications">×</button>
+          </div>
+          <div class="notification-list" id="notification-list"></div>
+        </section>
       </header>
 
       <main id="main-content">
@@ -210,6 +219,7 @@
           <article class="profile-card" id="profile-card" hidden>
             <div class="profile-hero"><span class="profile-avatar profile-avatar-large">B</span><div><span class="member-status" id="profile-state"><i></i> MEMBER</span><h2 id="profile-name">Member</h2><p id="profile-email" class="profile-email"></p></div><button class="edit-profile" id="edit-profile" type="button">Edit</button><button class="edit-profile" id="logout-button" type="button">Log out</button></div>
             <div class="profile-details"><div><span>USERNAME</span><strong id="profile-username"></strong></div><div><span>MEMBER ID</span><strong id="profile-id"></strong></div><div><span>ACCOUNT STATUS</span><strong class="account-active">Verified account</strong></div></div>
+            <button class="button button-outline profile-history-button" type="button" data-view="history">Activity history <span>→</span></button>
           </article>
           <div class="auth-card" id="auth-card">
             <div class="auth-tabs" role="tablist" aria-label="Account options">
@@ -229,7 +239,7 @@
               <label for="register-email">Email address</label><input id="register-email" type="email" autocomplete="email" required />
               <label for="register-password">Password</label><input id="register-password" type="password" minlength="10" autocomplete="new-password" required />
               <button class="button button-gold" type="submit">Create secure account <span>→</span></button>
-              <p class="form-hint">Use a unique password. Email confirmation may be required.</p>
+              <p class="form-hint">Use a unique password with at least 10 characters. New accounts can sign in immediately.</p>
             </form>
             <form id="reset-form" data-auth-panel="reset" hidden>
               <label for="reset-email">Account email</label><input id="reset-email" type="email" autocomplete="email" required />
@@ -270,7 +280,7 @@
           <article class="referral-feature">
             <div class="referral-orb" aria-hidden="true"><span>♧</span><i>✦</i><b>✧</b></div>
             <span class="hero-tag">YOUR INVITE LINK</span><h2>Make it a shared win.</h2><p>Each friend must sign up through your link, confirm their email, and complete a daily check-in or prize-wheel spin. Earn 1,500 points when they qualify.</p>
-            <div class="copy-field"><a id="referral-link" aria-disabled="true">Sign in to get your invite link</a><button id="copy-referral" type="button" disabled>Copy link <span>▣</span></button></div>
+            <div class="copy-field"><a id="referral-link" aria-disabled="true">Sign in to get your invite link</a><button id="copy-referral" type="button" disabled>Copy link <span>▣</span></button><button id="share-referral" type="button" disabled>Share invite <span>↗</span></button></div>
             <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
           </article>
           <div class="referral-stats"><article><span class="stat-icon green">♧</span><span class="detail-label">VALID INVITES</span><strong id="referral-valid-count">0 / 5</strong><small id="referral-total-count">0 valid of 0 invited</small></article><article><span class="stat-icon gold">✦</span><span class="detail-label">REFERRAL POINTS</span><strong><span id="referral-points">0</span> <small>PTS</small></strong><small>1,500 points per valid friend</small></article></div>
@@ -282,7 +292,6 @@
         <button class="nav-item active" type="button" data-view="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg></span><span>Home</span></button>
         <button class="nav-item" type="button" data-view="earn"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5C17 5 15 4 12 4S7 5.5 7 8s2 3.5 5 4 5 1.5 5 4-2 4-5 4-5-1-5-3.5"/></svg></span><span>Earn</span></button>
         <button class="nav-item nav-rewards" type="button" data-view="rewards"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5C17 5 15 4 12 4S7 5.5 7 8s2 3.5 5 4 5 1.5 5 4-2 4-5 4-5-1-5-3.5"/></svg></span><span>Withdrawal</span></button>
-        <button class="nav-item" type="button" data-view="history"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h8M18 16v5m-2.5-2.5h5"/></svg></span><span>History</span></button>
         <button class="nav-item" type="button" data-view="profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Profile</span></button>
       </nav>
       <footer class="page-footer"><span>BITPAY <i>✦</i> REWARDS</span><span>GCASH AND MAYA REQUESTS ARE REVIEWED AND PAID MANUALLY</span></footer>

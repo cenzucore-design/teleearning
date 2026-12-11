@@ -4,6 +4,8 @@
   const $ = (selector, scope) => (scope || document).querySelector(selector);
   const $$ = (selector, scope) => Array.from((scope || document).querySelectorAll(selector));
   const pages = ["home", "earn", "rewards", "history", "profile", "admin", "referrals"];
+  const productionAppUrl = "https://zippy-sopapillas-2f3e39.netlify.app";
+  const referralBaseUrl = window.location.protocol === "https:" ? window.location.origin : productionAppUrl;
   const referralCode = (() => {
     const code = new URLSearchParams(window.location.search).get("ref");
     return code && /^[0-9a-f]{32}$/i.test(code) ? code.toUpperCase() : "";
@@ -27,6 +29,7 @@
   const state = {
     user: null,
     profile: null,
+    passwordRecovery: new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery",
     points: 0,
     todayPoints: 0,
     checkedInToday: false,
@@ -37,6 +40,7 @@
     spinning: false,
     requests: [],
     ledger: [],
+    notificationsOpen: false,
     referralSummary: null,
     referralError: "",
     isAdmin: false,
@@ -133,6 +137,15 @@
     console.error(context, error);
     const message = String(error && error.message ? error.message : error);
     const known = [
+      ["email_not_confirmed", "This account still needs email verification. Use its confirmation link or ask the project owner to verify it."],
+      ["email not confirmed", "This account still needs email verification. Use its confirmation link or ask the project owner to verify it."],
+      ["invalid login credentials", "We couldn't sign you in. Check your email and password, or use Reset password to choose a new password."],
+      ["email_exists", "An account with this email already exists. Log in or reset your password instead."],
+      ["user already registered", "An account with this email already exists. Log in or reset your password instead."],
+      ["email rate limit exceeded", "Too many emails were requested. Wait a while before trying again."],
+      ["email signups are disabled", "Email signups are disabled in Supabase. Enable the Email provider and allow new users to sign up."],
+      ["redirect_to_not_allowed", "Password recovery is not configured for this site. Add this site to Supabase Auth redirect URLs."],
+      ["profiles_username_key", "That username is already taken. Choose another one."],
       ["checkin_already_claimed", "You have already claimed today’s check-in."],
       ["daily_spin_limit_reached", "You have used all five spins for today. Spins reset at midnight Manila time."],
       ["insufficient_points", "You need 100 available points to request a withdrawal."],
@@ -150,7 +163,9 @@
       ["display_name_invalid", "Enter a name between 1 and 40 characters."]
     ];
     const matched = known.find(([code]) => message.toLowerCase().includes(code));
-    return matched ? matched[1] : "The request could not be completed. Check your connection and account setup, then try again.";
+    if (matched) return matched[1];
+    if (error && (error.name === "AuthApiError" || error.name === "AuthRetryableFetchError") && message) return message;
+    return "The request could not be completed. Check your connection and account setup, then try again.";
   }
 
   function setAuthMessage(message, isError) {
@@ -183,7 +198,8 @@
       return;
     }
     $$(".view-panel").forEach((panel) => panel.classList.toggle("active", panel.id === `view-${viewName}`));
-    $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === viewName));
+    const activeView = viewName === "history" ? "profile" : viewName;
+    $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === activeView));
     const target = targetId ? document.getElementById(targetId) : null;
     render();
     if (viewName === "earn" && client) loadLeaderboard();
@@ -225,6 +241,7 @@
     const summary = state.referralSummary;
     const referralLink = $("#referral-link");
     const copyButton = $("#copy-referral");
+    const shareButton = $("#share-referral");
     const signedIn = Boolean(state.user);
     const totalInvites = summary ? Number(summary.total_invites) : 0;
     const validInvites = summary ? Number(summary.valid_invites) : 0;
@@ -243,20 +260,22 @@
 
     if (!signedIn || !summary) {
       referralLink.removeAttribute("href");
+      referralLink.removeAttribute("title");
       referralLink.setAttribute("aria-disabled", "true");
       referralLink.textContent = signedIn ? "Referral details unavailable" : "Sign in to get your invite link";
       copyButton.disabled = true;
+      shareButton.disabled = true;
       return;
     }
 
-    const inviteUrl = new URL(window.location.href);
-    inviteUrl.search = "";
-    inviteUrl.hash = "";
+    const inviteUrl = new URL(referralBaseUrl);
     inviteUrl.searchParams.set("ref", summary.referral_code);
     referralLink.href = inviteUrl.toString();
-    referralLink.textContent = inviteUrl.toString();
+    referralLink.title = inviteUrl.toString();
+    referralLink.textContent = "Open invite link ↗";
     referralLink.removeAttribute("aria-disabled");
     copyButton.disabled = false;
+    shareButton.disabled = false;
   }
 
   function renderActivities() {
@@ -344,6 +363,88 @@
     }).join("") : `<div class="empty-state"><strong>Nothing to show just yet</strong>Your verified points and redemption records will appear here.</div>`;
     $("#history-total").textContent = state.points.toLocaleString();
     $("#history-requests").textContent = state.requests.length.toLocaleString();
+  }
+
+  function renderNotifications() {
+    const panel = $("#notification-panel");
+    const button = $(".notification-button");
+    const dot = $(".notification-button i");
+    panel.hidden = !state.notificationsOpen;
+    button.setAttribute("aria-expanded", String(state.notificationsOpen));
+
+    if (!state.user) {
+      dot.hidden = true;
+      button.setAttribute("aria-label", "Notifications");
+      $("#notification-list").innerHTML = `<p class="notification-empty">Sign in to see your account notifications.</p>`;
+      return;
+    }
+
+    const pointNotifications = state.ledger
+      .filter((entry) => ["daily_checkin", "wheel_spin", "referral_bonus", "admin_adjustment"].includes(entry.source))
+      .map((entry) => {
+        const titles = {
+          daily_checkin: "Daily check-in",
+          wheel_spin: "Prize wheel",
+          referral_bonus: "Referral reward",
+          admin_adjustment: "Account adjustment"
+        };
+        const points = Number(entry.points);
+        const detail = entry.reason || `${points > 0 ? "+" : ""}${points.toLocaleString()} points`;
+        return {
+          at: entry.created_at,
+          title: titles[entry.source],
+          detail,
+          icon: points > 0 ? "✦" : "−",
+          id: entry.id
+        };
+      });
+    const requestNotifications = state.requests.map((request) => {
+      const status = {
+        pending: {
+          title: "Withdrawal request submitted",
+          detail: "Your ₱50 request is waiting for review.",
+          at: request.created_at,
+          icon: "◷"
+        },
+        accepted: {
+          title: "Withdrawal request approved",
+          detail: "Approved; the transfer is still manual and has not been recorded as paid.",
+          at: request.reviewed_at || request.created_at,
+          icon: "✓"
+        },
+        declined: {
+          title: "Withdrawal request declined",
+          detail: "Your request was declined and its reserved points are available again.",
+          at: request.reviewed_at || request.created_at,
+          icon: "!"
+        },
+        paid: {
+          title: "Withdrawal paid",
+          detail: "Your ₱50 manual transfer was recorded as paid.",
+          at: request.paid_at || request.created_at,
+          icon: "₱"
+        }
+      }[request.status];
+      return status ? { ...status, id: request.id } : null;
+    }).filter(Boolean);
+    const notifications = pointNotifications.concat(requestNotifications)
+      .sort((a, b) => new Date(b.at) - new Date(a.at))
+      .slice(0, 10);
+
+    dot.hidden = notifications.length === 0;
+    button.setAttribute("aria-label", notifications.length
+      ? `Notifications, ${notifications.length} recent updates`
+      : "Notifications");
+    $("#notification-list").innerHTML = notifications.length
+      ? notifications.map((notification) => `<article class="notification-item">
+          <span class="notification-item-icon" aria-hidden="true">${escapeHtml(notification.icon)}</span>
+          <span class="notification-item-copy">
+            <strong>${escapeHtml(notification.title)}</strong>
+            <small>${escapeHtml(notification.detail)}</small>
+            <time datetime="${escapeHtml(notification.at)}">${escapeHtml(dateLabel(notification.at))}</time>
+          </span>
+        </article>`).join("")
+      : `<p class="notification-empty">No notifications yet. Your points and withdrawal updates will appear here.</p>`;
   }
 
   function renderAdmin() {
@@ -467,6 +568,7 @@
 
   function render() {
     const signedIn = Boolean(state.user);
+    $(".hero-actions").hidden = signedIn;
     const activeRequests = state.requests.filter((request) => ["pending", "accepted"].includes(request.status));
     const openRequest = activeRequests.length > 0;
     const reservedPoints = activeRequests.reduce((total, request) => total + Number(request.points), 0);
@@ -500,8 +602,11 @@
         : !withdrawalsUnlocked ? `Invite ${invitesRemaining} more valid friends` : "Request ₱50 withdrawal →";
     $("#payment-method").disabled = !isBackendReady() || !signedIn || state.points < 100 || !withdrawalsUnlocked || openRequest || state.busy;
     $("#payment-number").disabled = !isBackendReady() || !signedIn || state.points < 100 || !withdrawalsUnlocked || openRequest || state.busy;
-    $("#profile-card").hidden = !signedIn;
-    $("#auth-card").hidden = signedIn;
+    $("#profile-card").hidden = !signedIn || state.passwordRecovery;
+    $("#auth-card").hidden = signedIn && !state.passwordRecovery;
+    $(".auth-tabs").hidden = state.passwordRecovery;
+    $("#logout-button").disabled = !client || state.busy;
+    $("#logout-button").textContent = state.busy ? "Signing out..." : "Log out";
     $("#profile-name").textContent = state.profile ? state.profile.display_name : "Member";
     $("#profile-email").textContent = state.user ? state.user.email || "" : "";
     $("#profile-username").textContent = state.profile ? `@${state.profile.username}` : "";
@@ -523,6 +628,7 @@
     renderWheel();
     renderActivities();
     renderHistory();
+    renderNotifications();
     renderAdmin();
     renderLeaderboard();
     renderReferrals();
@@ -533,6 +639,8 @@
     if (user !== undefined) state.user = user;
     state.isAdmin = Boolean(state.user && state.user.app_metadata && state.user.app_metadata.role === "admin");
     if (!state.user) {
+      state.notificationsOpen = false;
+      state.passwordRecovery = false;
       state.profile = null;
       state.points = 0;
       state.todayPoints = 0;
@@ -555,7 +663,7 @@
     const [profileResult, walletResult, requestsResult, ledgerResult, checkinResult, wheelResult, referralResult] = await Promise.all([
       client.from("profiles").select("id, username, display_name").eq("id", userId).single(),
       client.rpc("wallet_summary"),
-      client.from("redemption_requests").select("id, points, amount_php, payment_method, status, created_at, payment_reference").order("created_at", { ascending: false }),
+      client.from("redemption_requests").select("id, points, amount_php, payment_method, status, created_at, reviewed_at, paid_at, payment_reference").order("created_at", { ascending: false }),
       client.from("points_ledger").select("id, points, source, reason, created_at, reference_id").order("created_at", { ascending: false }).limit(200),
       client.from("daily_checkins").select("checkin_date").eq("user_id", userId).eq("checkin_date", manilaDate()).maybeSingle(),
       client.rpc("wheel_status"),
@@ -621,6 +729,11 @@
       `<div class="conversion-item"><strong>${points.toLocaleString()} POINTS</strong><small>${currency(points)}</small></div>`
     ).join("");
     render();
+    if (state.passwordRecovery) {
+      navigate("profile");
+      setAuthMode("update");
+      setAuthMessage("Choose a new password for your account.", false);
+    }
     if (!hasConfig) {
       setAuthMessage("Supabase URL and public anon key are required before account actions are available.", true);
       return;
@@ -629,6 +742,15 @@
       setAuthMessage("The Supabase client library did not load. Check the network and reload.", true);
       return;
     }
+
+    client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        state.passwordRecovery = true;
+        navigate("profile");
+        setAuthMode("update");
+        setAuthMessage("Choose a new password for your account.", false);
+      }
+    });
 
     const { error: schemaError } = await client.rpc("leaderboard", { p_period: "today" });
     if (schemaError) {
@@ -640,18 +762,17 @@
     render();
     await loadLeaderboard();
 
-    client.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        navigate("profile");
-        setAuthMode("update");
-        setAuthMessage("Choose a new password for your account.", false);
-      }
-    });
-
     const { data, error } = await client.auth.getSession();
     if (error) {
       setAuthMessage(displayError(error, "Could not restore sign-in"), true);
       setConnectionStatus("CONNECTION ERROR", true);
+      return;
+    }
+    if (state.passwordRecovery && !data.session) {
+      state.passwordRecovery = false;
+      navigate("profile");
+      setAuthMode("reset");
+      setAuthMessage("That password reset link is invalid or expired. Request a new one.", true);
       return;
     }
     try {
@@ -720,9 +841,18 @@
     try {
       const { data, error } = await client.auth.updateUser({ password });
       if (error) throw error;
-      await refreshAccount(data.user);
-      setAuthMode("login");
-      setAuthMessage("Password updated. You can now sign in with it.", false);
+      state.passwordRecovery = false;
+      try {
+        await refreshAccount(data.user);
+      } catch (refreshError) {
+        displayError(refreshError, "Password updated but account data could not be loaded");
+        render();
+        toastMessage("Password updated. Your account data could not load; refresh the page to try again.");
+        return;
+      }
+      $("#new-password").value = "";
+      render();
+      toastMessage("Password updated successfully. You are signed in.");
     } catch (error) {
       setAuthMessage(displayError(error, "Password update failed"), true);
     }
@@ -756,10 +886,17 @@
       });
       if (error) throw error;
       if (data.session) {
-        await refreshAccount(data.session.user);
-        setAuthMessage("Account created and signed in.", false);
+        try {
+          await refreshAccount(data.session.user);
+        } catch (refreshError) {
+          displayError(refreshError, "Account created but account data could not be loaded");
+          render();
+          toastMessage("Account created and signed in, but account data could not load. Refresh the page to try again.");
+          return;
+        }
+        toastMessage("Account created and signed in.");
       } else {
-        setAuthMessage("Account created. Check your email to confirm before signing in.", false);
+        setAuthMessage("Account created. Try logging in now; follow a confirmation link only if the project asks you to verify your email.", false);
       }
     } catch (error) {
       setAuthMessage(displayError(error, "Account registration failed"), true);
@@ -783,8 +920,16 @@
         password: $("#login-password").value
       });
       if (error) throw error;
-      await refreshAccount(data.user);
-      setAuthMessage("Signed in securely.", false);
+      state.passwordRecovery = false;
+      try {
+        await refreshAccount(data.user);
+      } catch (refreshError) {
+        displayError(refreshError, "Sign-in succeeded but account data could not be loaded");
+        render();
+        toastMessage("Signed in, but your account data could not load. Refresh the page to try again.");
+        return;
+      }
+      toastMessage("Signed in securely.");
     } catch (error) {
       setAuthMessage(displayError(error, "Sign-in failed"), true);
     } finally {
@@ -817,14 +962,19 @@
   $("#logout-button").addEventListener("click", async () => {
     if (!client || state.busy) return;
     state.busy = true;
+    render();
     try {
-      const { error } = await client.auth.signOut();
-      if (error) throw error;
+      const { data, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (data.session) {
+        const { error } = await client.auth.signOut();
+        if (error && error.name !== "AuthSessionMissingError") throw error;
+      }
       await refreshAccount(null);
       navigate("home");
-      toastMessage("You have been signed out.");
+      toastMessage(data.session ? "You have been signed out." : "You were already signed out.");
     } catch (error) {
-      setAuthMessage(displayError(error, "Sign-out failed"), true);
+      toastMessage(displayError(error, "Sign-out failed"));
     } finally {
       state.busy = false;
       render();
@@ -976,32 +1126,87 @@
     $("#display-name").value = state.profile ? state.profile.display_name : "";
   });
 
-  $(".notification-button").addEventListener("click", () => toastMessage("You are all caught up."));
+  $(".notification-button").addEventListener("click", async () => {
+    state.notificationsOpen = !state.notificationsOpen;
+    renderNotifications();
+    if (!state.notificationsOpen || !state.user || !isBackendReady()) return;
+    try {
+      await refreshAccount();
+    } catch (error) {
+      toastMessage(displayError(error, "Could not refresh notifications"));
+    }
+  });
+  $("#notification-close").addEventListener("click", () => {
+    state.notificationsOpen = false;
+    renderNotifications();
+    $(".notification-button").focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (!state.notificationsOpen || event.target.closest(".notification-panel, .notification-button")) return;
+    state.notificationsOpen = false;
+    renderNotifications();
+  });
   $("#leaderboard-retry").addEventListener("click", loadLeaderboard);
 
-  document.addEventListener("click", async (event) => {
-    const referralCopy = event.target.closest("#copy-referral");
-    if (!referralCopy) return;
+  async function copyReferralLink() {
     const referralLink = $("#referral-link");
     const feedback = $("#copy-feedback");
     if (!state.user || !referralLink.href) {
       feedback.textContent = "Sign in to copy your personal invite link.";
-      return;
+      return false;
     }
     if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
       feedback.textContent = "Copy is unavailable here. Select and copy the invite link above.";
-      return;
+      return false;
     }
     try {
       await navigator.clipboard.writeText(referralLink.href);
       feedback.textContent = "Invite link copied.";
+      return true;
     } catch (error) {
       console.error("Could not copy referral link", error);
       feedback.textContent = "Copy failed. Select and copy the invite link above.";
+      return false;
+    }
+  }
+
+  $("#copy-referral").addEventListener("click", copyReferralLink);
+
+  $("#share-referral").addEventListener("click", async () => {
+    const referralLink = $("#referral-link");
+    const feedback = $("#copy-feedback");
+    if (!state.user || !referralLink.href) {
+      feedback.textContent = "Sign in to share your personal invite link.";
+      return;
+    }
+    if (typeof navigator.share !== "function") {
+      await copyReferralLink();
+      return;
+    }
+    try {
+      await navigator.share({
+        title: "Join me on BitPay",
+        text: "Come here, collect points, and earn money. Paldo!",
+        url: referralLink.href
+      });
+      feedback.textContent = "Invite shared.";
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        feedback.textContent = "Sharing cancelled.";
+        return;
+      }
+      console.error("Could not share referral link", error);
+      feedback.textContent = "Sharing failed. Copy the invite link instead.";
     }
   });
 
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.notificationsOpen) {
+      state.notificationsOpen = false;
+      renderNotifications();
+      $(".notification-button").focus();
+      return;
+    }
     const currentTab = event.target.closest(".leaderboard-tab");
     if (!currentTab || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     const tabs = $$(".leaderboard-tab");

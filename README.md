@@ -2,15 +2,20 @@
 
 BitPay uses Supabase Auth and Postgres for accounts, point balances, redemption requests, and administrator review. GCash and PayMaya transfers are **manual**: an admin sends a transfer outside the website, then records its reference in the admin dashboard. Accepting a request does not send money.
 
+## Run locally
+
+This is a static HTML/CSS/JavaScript site hosted locally through a small ASP.NET Core server. Run `dotnet run --urls "http://127.0.0.1:8001"` and open `http://127.0.0.1:8001/`. You can also run the **Serve BitPay locally** task for the separate static server at `http://127.0.0.1:8000/`. Keep the server running while using the preview; stop it with Ctrl+C. Localhost only works on this computer, so share the public Netlify URL with other people.
+
 ## Go-live setup
 
-The current BitPay Supabase project has its browser-safe connection config and database migrations installed. Complete the remaining steps before inviting members or presenting the site as live:
+The current BitPay site is published at [https://zippy-sopapillas-2f3e39.netlify.app](https://zippy-sopapillas-2f3e39.netlify.app) and is responsive on phones. Its Supabase project has the browser-safe connection config and database migrations installed.
 
-1. Enable email/password authentication and email confirmation. Configure password rules, SMTP, and the allowed redirect URLs for your HTTPS website.
+1. Email/password authentication and new-user signups are enabled. Email confirmation is currently off, so new members can sign in immediately but their email addresses are not verified. Enable custom SMTP before relying on password recovery for people outside the Supabase project team; Supabase's default sender is restricted to team addresses and has a low send limit. If email confirmation is enabled later, custom SMTP is also required for signup confirmation messages.
 2. For a new Supabase project, run [`supabase/migrations/20261204234500_initial_schema.sql`](./supabase/migrations/20261204234500_initial_schema.sql), [`supabase/migrations/20261210021500_spin_wheel.sql`](./supabase/migrations/20261210021500_spin_wheel.sql), [`supabase/migrations/20261210022200_paymaya_redemptions.sql`](./supabase/migrations/20261210022200_paymaya_redemptions.sql), [`supabase/migrations/20261210023000_member_ranks.sql`](./supabase/migrations/20261210023000_member_ranks.sql), and [`supabase/migrations/20261210024000_referral_rewards.sql`](./supabase/migrations/20261210024000_referral_rewards.sql), in that order, in the Supabase SQL Editor.
 3. For a new Supabase project, add its URL and **public anon/publishable key** to [`supabase-config.js`](./supabase-config.js). The anon key is designed for browser use and is protected by RLS. **Never put a `service_role` key, database password, or other secret in this file.**
-4. Host `index.html`, `styles.css`, `app.js`, and `supabase-config.js` on an HTTPS static host. Do not use `file://` for live accounts.
-5. Register your own account, confirm its email, then grant administrator access from the Supabase SQL Editor. Replace the email before running:
+4. The current public deployment is `https://zippy-sopapillas-2f3e39.netlify.app`. To publish future updates, upload a refreshed deployment ZIP to this Netlify site. A custom domain can be added after it is registered; follow the DNS records Netlify displays. Do not use `file://` for live accounts.
+5. Supabase Auth uses `https://zippy-sopapillas-2f3e39.netlify.app` as its Site URL and allows redirects to that HTTPS site and local development. Keep the Supabase Site URL and redirect allowlist synchronized if the Netlify URL or a registered custom domain changes. Referral links from local previews point to the public Netlify site so other people can open them; HTTPS deployments use their current host.
+6. Register your own account (confirm its email if confirmation is enabled), then grant administrator access from the Supabase SQL Editor. Replace the email before running:
 
    ```sql
    update auth.users
@@ -20,7 +25,7 @@ The current BitPay Supabase project has its browser-safe connection config and d
    ```
 
    Sign out and back in so the administrator role is included in a fresh session token. Never grant admin roles through user-editable metadata.
-6. Test registration, sign-in, password recovery, one daily check-in, five wheel spins and a rejected sixth spin, a referral through confirmed signup and verified activity, the 1,500-point inviter credit, withdrawal blocked before the fifth valid referral, and the manual-paid workflow before opening the site to users.
+7. Test registration, sign-in, password recovery, one daily check-in, five wheel spins and a rejected sixth spin, a referral through confirmed signup and verified activity, the 1,500-point inviter credit, withdrawal blocked before the fifth valid referral, and the manual-paid workflow before opening the site to users.
 
 Until Supabase is configured and the migration is applied, account actions and real balances are unavailable. The UI shows a setup notice rather than creating fake users, points, or requests.
 
